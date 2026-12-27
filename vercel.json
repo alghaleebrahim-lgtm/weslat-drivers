@@ -2,5 +2,11 @@
   "framework": null,
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "cleanUrls": true
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/drivers", "destination": "/index.html" },
+    { "source": "/drivers/", "destination": "/index.html" },
+    { "source": "/drivers/admin", "destination": "/admin.html" },
+    { "source": "/drivers/:path*", "destination": "/:path*" }
+  ]
 }
