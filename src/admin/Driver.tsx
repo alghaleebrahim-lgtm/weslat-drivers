@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { Check, Expand, ImageIcon, MessageCircle, Phone, Truck, UserRound, Route, X, Clock, Weight, Hash, Box } from "lucide-react"
+import { Check, Expand, ImageIcon, MessageCircle, Phone, Truck, UserRound, Route, X, Clock, Weight, Hash } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -112,11 +112,6 @@ export default function Driver({ id, panel }: { id?: string; panel?: boolean }) 
             {r.license_photo_path && <Button variant="outline" className="col-span-2 sm:col-span-1" disabled={!!busy} onClick={() => openPhoto(r.license_photo_path!, "صورة الرخصة")}>{busy === "صورة الرخصة" ? <Spinner /> : <ImageIcon />} صورة الرخصة</Button>}
           </div>
           {!r.vehicle_photo_path && !r.license_photo_path && <p className="text-xs text-muted-foreground">ما اترفعت صور.</p>}
-          <a href={`#/load/${r.id}`} className="flex items-center gap-3 rounded-xl border border-brand/20 bg-brand/[.04] p-3 transition-colors hover:bg-brand/[.08]">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand text-white"><Box className="size-5" /></span>
-            <span className="flex-1"><span className="block text-sm font-semibold">مخطط التحميل 3D</span><span className="block text-xs text-muted-foreground">شوف الشحنة جوّه العربية ونسبة الامتلاء والوزن</span></span>
-            <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">تجريبي</span>
-          </a>
         </CardContent>
       </Card>
 

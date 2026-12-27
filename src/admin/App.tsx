@@ -9,7 +9,6 @@ import Home from "./Home"
 import Drivers from "./Drivers"
 import Driver from "./Driver"
 import AddDriver from "./AddDriver"
-import LoadPlan from "./loadplan/LoadPlan"
 import Settings, { Team } from "./Settings"
 import { Empty } from "./ui"
 
@@ -41,7 +40,7 @@ export default function App() {
   if (!loaded) body = <Boot />
   else if (error) body = <Empty>{error}</Empty>
   else body = ({
-    home: <Home />, requests: <Drivers kind="requests" status={params.get("status") || undefined} key={qs} />, approved: <Drivers kind="approved" />, driver: <Driver id={id} />, load: <LoadPlan id={id} />,
+    home: <Home />, requests: <Drivers kind="requests" status={params.get("status") || undefined} key={qs} />, approved: <Drivers kind="approved" />, driver: <Driver id={id} />,
     add: <AddDriver />, settings: <Settings />, team: <Team />,
   } as Record<string, React.ReactNode>)[page] || <Home />
 
