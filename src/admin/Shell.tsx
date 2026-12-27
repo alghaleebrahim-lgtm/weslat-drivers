@@ -63,7 +63,7 @@ export function Shell({ page, children }: { page: string; children: React.ReactN
       </header>
 
       <main className="min-w-0 px-4 pt-5 pb-28 md:px-8 md:pt-8 lg:pb-10">
-        <div key={page} className="page-in mx-auto max-w-5xl">{children}</div>
+        <div key={page} className={cn("page-in mx-auto", page === "requests" || page === "approved" ? "max-w-7xl" : "max-w-5xl")}>{children}</div>
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">

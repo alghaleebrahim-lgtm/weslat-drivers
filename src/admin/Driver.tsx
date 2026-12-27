@@ -1,5 +1,5 @@
-import { useState } from "react"
-import { Check, ImageIcon, MessageCircle, Phone, Truck, UserRound, Route, X, Clock } from "lucide-react"
+import { useEffect, useState } from "react"
+import { Check, Expand, ImageIcon, MessageCircle, Phone, Truck, UserRound, Route, X, Clock, Weight, Hash } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -23,12 +23,40 @@ function KV({ rows }: { rows: [string, React.ReactNode][] }) {
   )
 }
 
-export default function Driver({ id }: { id?: string }) {
+// مسار السائق: من ● ─── 🚚 ─── ● إلى
+function RouteStrip({ r }: { r: D }) {
+  return (
+    <div className="rounded-xl border bg-muted/30 px-4 py-3.5">
+      <div className="flex items-center gap-3">
+        <div className="min-w-0 text-center"><div className="text-[11px] text-muted-foreground">من</div><div className="truncate font-semibold">{r.route_from}</div></div>
+        <div className="relative flex flex-1 items-center">
+          <span className="size-2.5 shrink-0 rounded-full bg-brand" />
+          <span className="h-0 flex-1 border-t-2 border-dashed border-brand/35" />
+          <span className="flex h-7 w-12 shrink-0 items-center justify-center rounded-full bg-brand text-white shadow-[0_6px_14px_-6px_var(--color-brand)]"><VehicleIcon type={r.vehicle_type} className="h-4 w-8 [&_.w]:fill-brand" /></span>
+          <span className="h-0 flex-1 border-t-2 border-dashed border-brand/35" />
+          <span className="size-2.5 shrink-0 rounded-full border-2 border-brand bg-background" />
+        </div>
+        <div className="min-w-0 text-center"><div className="text-[11px] text-muted-foreground">إلى</div><div className="truncate font-semibold">{r.route_to}</div></div>
+      </div>
+      {(r.other_routes || (r.cities || []).length > 0) && (
+        <div className="mt-3 flex flex-wrap gap-1.5 border-t pt-3">
+          {r.other_routes && <span className="rounded-md bg-brand/8 px-2 py-0.5 text-xs text-brand">{r.other_routes}</span>}
+          {(r.cities || []).map((c) => <span key={c} className="rounded-md bg-background px-2 py-0.5 text-xs text-muted-foreground ring-1 ring-border">{c}</span>)}
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default function Driver({ id, panel }: { id?: string; panel?: boolean }) {
   const r = useStore((s) => s.rows.find((x) => String(x.id) === String(id)))
   const [busy, setBusy] = useState("")
   const [notes, setNotes] = useState<string | null>(null)
   const [photo, setPhoto] = useState<{ url: string; label: string } | null>(null)
   const [confirmReject, setConfirmReject] = useState(false)
+  const [hero, setHero] = useState<string | null>(null)
+  const vpath = r?.vehicle_photo_path
+  useEffect(() => { setHero(null); if (vpath) db.signedUrl(vpath).then(setHero).catch(() => setHero("")) }, [vpath])
   if (!r) return <><PageHeader title="سائق" back={{ href: "#/requests", label: "الطلبات" }} /><Card><Empty>السائق دا ما موجود.</Empty></Card></>
 
   const approved = r.status === "مقبول"
@@ -49,22 +77,39 @@ export default function Driver({ id }: { id?: string }) {
 
   return (
     <>
-      <PageHeader title={r.full_name} back={approved ? { href: "#/approved", label: "المعتمدين" } : { href: "#/requests", label: "الطلبات" }} />
+      {!panel && <PageHeader title="تفاصيل السائق" back={approved ? { href: "#/approved", label: "المعتمدين" } : { href: "#/requests", label: "الطلبات" }} />}
 
-      <Card className="gap-4">
-        <CardContent className="flex flex-col gap-4">
-          <div className="flex flex-wrap items-center gap-4">
-            <span className="flex h-16 w-24 shrink-0 items-center justify-center rounded-2xl bg-brand/[.06] text-brand"><VehicleIcon type={r.vehicle_type} className="h-10 w-20" /></span>
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2"><Code r={r} className="text-xs" /><StatusBadge status={r.status} /></div>
-              <div className="mt-1.5 text-sm text-muted-foreground">{r.vehicle_type} · {r.capacity_tons} طن · <span className="font-medium text-foreground">{r.route_from} ← {r.route_to}</span></div>
-            </div>
+      <Card className="gap-0 overflow-hidden py-0">
+        <button type="button" onClick={() => hero && setPhoto({ url: hero, label: "صورة المركبة" })} disabled={!hero}
+          className="group relative block aspect-[16/8] w-full overflow-hidden bg-gradient-to-br from-brand to-[#001a6e] text-start">
+          {hero ? <img src={hero} alt="صورة المركبة" className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+            : <div className="absolute inset-0 flex items-center justify-center text-white/25">{vpath && hero === null ? <Spinner className="size-6 text-white/60" /> : <VehicleIcon type={r.vehicle_type} className="h-28 w-56" />}</div>}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
+          <div className="absolute top-3 right-3 flex gap-1.5"><Code r={r} className="bg-white/90 text-xs" /><StatusBadge status={r.status} className="bg-white/90" /></div>
+          {hero && <span className="absolute top-3 left-3 rounded-full bg-black/40 p-1.5 text-white opacity-0 backdrop-blur transition group-hover:opacity-100"><Expand className="size-4" /></span>}
+          <div className="absolute inset-x-0 bottom-0 p-4 text-white">
+            <div className="text-xl font-semibold leading-tight drop-shadow">{r.full_name}</div>
+            <div className="mt-1 text-sm text-white/80">{r.vehicle_type} · {r.vehicle_model}{r.vehicle_year ? ` ${r.vehicle_year}` : ""}</div>
           </div>
-          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+        </button>
+        <div className="grid grid-cols-3 divide-x divide-x-reverse border-b">
+          {[
+            { icon: Weight, label: "الحمولة", value: `${r.capacity_tons} طن` },
+            { icon: Truck, label: "التغطية", value: r.cover_type },
+            { icon: Hash, label: "اللوحة", value: r.plate_number },
+          ].map(({ icon: Icon, label, value }) => (
+            <div key={label} className="px-3 py-3 text-center">
+              <div className="flex items-center justify-center gap-1 text-[11px] text-muted-foreground"><Icon className="size-3.5" /> {label}</div>
+              <div className="mt-0.5 truncate text-sm font-semibold">{value}</div>
+            </div>
+          ))}
+        </div>
+        <CardContent className="flex flex-col gap-4 py-4">
+          <RouteStrip r={r} />
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             <Button asChild variant="outline"><a href={`tel:${r.phone}`}><Phone /> اتصال</a></Button>
             <Button asChild className="bg-emerald-600 hover:bg-emerald-700"><a href={`https://wa.me/${waNum(r.whatsapp || r.phone)}`} target="_blank" rel="noreferrer"><MessageCircle /> واتساب</a></Button>
-            {r.vehicle_photo_path && <Button variant="outline" disabled={!!busy} onClick={() => openPhoto(r.vehicle_photo_path!, "صورة المركبة")}>{busy === "صورة المركبة" ? <Spinner /> : <ImageIcon />} صورة المركبة</Button>}
-            {r.license_photo_path && <Button variant="outline" disabled={!!busy} onClick={() => openPhoto(r.license_photo_path!, "صورة الرخصة")}>{busy === "صورة الرخصة" ? <Spinner /> : <ImageIcon />} صورة الرخصة</Button>}
+            {r.license_photo_path && <Button variant="outline" className="col-span-2 sm:col-span-1" disabled={!!busy} onClick={() => openPhoto(r.license_photo_path!, "صورة الرخصة")}>{busy === "صورة الرخصة" ? <Spinner /> : <ImageIcon />} صورة الرخصة</Button>}
           </div>
           {!r.vehicle_photo_path && !r.license_photo_path && <p className="text-xs text-muted-foreground">ما اترفعت صور.</p>}
         </CardContent>
@@ -89,7 +134,7 @@ export default function Driver({ id }: { id?: string }) {
         </CardContent>
       </Card>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+      <div className={panel ? "mt-4 grid gap-4" : "mt-4 grid gap-4 lg:grid-cols-2"}>
         <Card className="gap-4">
           <CardHeader><CardTitle className="flex items-center gap-2 text-base"><UserRound className="size-4 text-brand" /> بيانات السائق</CardTitle></CardHeader>
           <CardContent><KV rows={[

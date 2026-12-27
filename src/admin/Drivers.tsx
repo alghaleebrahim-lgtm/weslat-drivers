@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { ArrowRightLeft, Download, Plus, Route, Search, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -8,12 +8,20 @@ import { CITIES, VEHICLES } from "@/lib/vehicles"
 import { cn } from "@/lib/utils"
 import { DriverRow, Empty, PageHeader } from "./ui"
 import { useStore } from "./store"
+import Driver from "./Driver"
 
 // الفلاتر بتفضل محفوظة لما ترجع للصفحة
 const F = { requests: { q: "", status: "", vehicle: "" }, approved: { q: "", from: "", to: "", vehicle: "" } }
 export const setFinder = (from: string, to: string) => Object.assign(F.approved, { from, to, vehicle: "" })
 const REQ = ["جديد", "تم التواصل", "مرفوض"]
 const PAGE = 30
+// على اللابتوب: القائمة والتفاصيل في شاشة واحدة
+function useWide() {
+  const q = "(min-width: 1024px)"
+  const [w, setW] = useState(() => matchMedia(q).matches)
+  useEffect(() => { const m = matchMedia(q); const f = () => setW(m.matches); m.addEventListener("change", f); return () => m.removeEventListener("change", f) }, [])
+  return w
+}
 
 export default function Drivers({ kind, status }: { kind: "requests" | "approved"; status?: string }) {
   const rows = useStore((s) => s.rows)
@@ -32,6 +40,10 @@ export default function Drivers({ kind, status }: { kind: "requests" | "approved
     if (!isApp) return l.filter((r) => !f.status || r.status === f.status).map((r) => ({ r, m: "" }))
     return l.map((r) => ({ r, s: routeMatch(r, f.from, f.to) })).filter((x) => x.s.score > 0).sort((a, b) => b.s.score - a.s.score).map((x) => ({ r: x.r, m: x.s.label }))
   }, [base, f, isApp])
+  const wide = useWide()
+  const [sel, setSel] = useState<string | null>(null)
+  const selId = wide ? (list.some((x) => x.r.id === sel) ? sel : list[0]?.r.id) : null
+  const pick = (r: { id: string }) => { if (!wide) return false; setSel(r.id); return true }
   const counts = useMemo(() => Object.fromEntries(REQ.map((s) => [s, base.filter((r) => r.status === s).length])), [base])
 
   return (
@@ -85,15 +97,24 @@ export default function Drivers({ kind, status }: { kind: "requests" | "approved
         </div>
       )}
 
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:items-start lg:gap-5">
+        <div className="min-w-0">
       <Card className="gap-0 py-0">
         <CardContent className="divide-y px-0">
           {list.length === 0 && <Empty>{isApp && (f.from || f.to) ? "ما في سائق معتمد على الخط دا حالياً." : "ما في نتائج."}</Empty>}
-          {list.slice(0, limit).map(({ r, m }) => <DriverRow key={r.id} r={r} match={isApp && (f.from || f.to) ? m : undefined} time={!isApp} />)}
+          {list.slice(0, limit).map(({ r, m }) => <DriverRow key={r.id} r={r} match={isApp && (f.from || f.to) ? m : undefined} time={!isApp} active={r.id === selId} onPick={pick} />)}
         </CardContent>
       </Card>
       <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
         <span>{Math.min(limit, list.length)} من {list.length}</span>
         {list.length > limit && <Button variant="outline" size="sm" onClick={() => setLimit(limit + PAGE)}>عرض المزيد</Button>}
+      </div>
+        </div>
+        {wide && (
+          <aside className="sticky top-6 max-h-[calc(100svh-3rem)] min-w-0 overflow-y-auto rounded-2xl pb-2">
+            {selId ? <Driver id={selId} panel key={selId} /> : <Card><Empty>اختار سائق من القائمة.</Empty></Card>}
+          </aside>
+        )}
       </div>
     </>
   )

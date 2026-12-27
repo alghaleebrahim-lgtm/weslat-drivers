@@ -24,9 +24,10 @@ export const Code = ({ r, className }: { r: Driver; className?: string }) => (
 )
 
 // سطر سائق في القوائم
-export function DriverRow({ r, match, time = true }: { r: Driver; match?: string; time?: boolean }) {
+export function DriverRow({ r, match, time = true, active, onPick }: { r: Driver; match?: string; time?: boolean; active?: boolean; onPick?: (r: Driver) => boolean }) {
   return (
-    <a href={`#/driver/${r.id}`} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/50">
+    <a href={`#/driver/${r.id}`} onClick={(e) => { if (onPick?.(r)) e.preventDefault() }} aria-current={active || undefined}
+      className={cn("relative flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/50", active && "bg-brand/[.06] hover:bg-brand/[.08] before:absolute before:inset-y-2 before:start-0 before:w-1 before:rounded-full before:bg-brand")}>
       <span className="flex h-10 w-14 shrink-0 items-center justify-center rounded-lg bg-brand/[.06] text-brand"><VehicleIcon type={r.vehicle_type} className="h-6 w-12" /></span>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
