@@ -6,7 +6,7 @@ import { clearUnread, enableNotify, logout, notifyOn, useStore } from "./store"
 
 export const SECTIONS = [
   { key: "home", label: "الرئيسية", icon: Home, pages: ["home"] },
-  { key: "requests", label: "الطلبات", icon: Truck, pages: ["requests", "driver"] },
+  { key: "requests", label: "الطلبات", icon: Truck, pages: ["requests", "driver", "load"] },
   { key: "approved", label: "المعتمدين", icon: UserCheck, pages: ["approved"] },
   { key: "add", label: "إضافة سائق", icon: Plus, pages: ["add"] },
   { key: "settings", label: "الإعدادات", icon: Settings, pages: ["settings", "team"] },
